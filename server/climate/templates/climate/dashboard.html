@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Greenhouse Monitor</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'climate/dashboard.css' %}">
+</head>
+<body data-vpd-low="{{ vpd_low }}" data-vpd-high="{{ vpd_high }}">
+  <main>
+    <header>
+      <h1>Greenhouse Monitor</h1>
+      <p id="source" hidden>Simulated data</p>
+    </header>
+    <section id="warnings" aria-live="polite"></section>
+    <section id="zones" aria-label="Current conditions"></section>
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Air dryness by zone (VPD, kPa)</h2>
+          <p>Healthy between {{ vpd_low }} and {{ vpd_high }} kPa, the shaded band.</p>
+        </div>
+        <label>Show <select id="hours">
+          <option value="6">6 hours</option>
+          <option value="24" selected>24 hours</option>
+          <option value="168">7 days</option>
+        </select></label>
+      </div>
+      <div class="plot"><canvas id="chart" role="img" aria-label="Line chart of VPD for the canopy, fruit and root zones"></canvas></div>
+      <details><summary>Show as a table</summary>
+        <div class="table"><table><thead><tr><th>Zone</th><th>Time</th><th>VPD (kPa)</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </details>
+    </section>
+  </main>
+  <script src="{% static 'climate/chart.min.js' %}"></script>
+  <script src="{% static 'climate/dashboard.js' %}"></script>
+</body>
+</html>

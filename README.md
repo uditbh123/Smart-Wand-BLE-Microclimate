@@ -3,6 +3,52 @@
 ### Overview
 This project is a Hardware Proof of Concept (PoC) for a "Smart Wand" designed to eliminate data shadows in commercial greenhouses. It reads temperature and humidity from three vertical crop zones (Root, Fruit, and Canopy), calculates the Vapour Pressure Deficit (VPD), and broadcasts the data in real-time to a smartphone via Bluetooth Low Energy (BLE).
 
+### Greenhouse Monitor (web app)
+
+![Dashboard with simulated data](docs/dashboard.png)
+
+The [`server/`](server/) folder contains a web app that stores readings, charts them and warns when a zone is too humid, too dry or silent. The screenshot shows simulated data. **The firmware does not send data to the server yet**; until then, the simulator stands in for the wand.
+
+```
+simulator (later: Smart Wand) -> POST /api/readings -> checks -> PostgreSQL -> dashboard
+```
+
+**Run it with Docker**
+
+```bash
+cd server
+cp .env.example .env          # then fill in both values
+docker compose up --build
+```
+
+**Or without Docker**
+
+```bash
+cd server
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export DEBUG=true                                    # Windows PowerShell: $env:DEBUG="true"
+python manage.py migrate
+python manage.py runserver
+```
+
+In a second terminal, load a day of simulated readings, then open http://localhost:8000. With Docker, first set `DEVICE_TOKEN` in that terminal to the value in `.env`.
+
+```bash
+python tools/simulator.py --history 24 --live
+```
+
+Run the tests with `python manage.py test`.
+
+**Design decisions**
+
+- **Silence is a warning.** A zone with no reading for 10 minutes is shown as "No recent data", never as healthy.
+- **Bad data is refused.** Values a DHT22 cannot report, future times and unknown zones are rejected, and one bad reading rejects its whole batch.
+- **Resending is safe.** A sensor can repeat a timestamped reading after a lost reply without creating a duplicate.
+- **One set of rules.** The VPD formula and the 0.4 to 1.6 kPa limits are the same as in the firmware.
+
+**Known limits:** there is no user login, every device shares one token, and warnings appear only on the dashboard.
+
 ### Hardware Components
 * **Microcontroller:** Arduino UNO R4 WiFi (Utilizing onboard ESP32 for BLE)
 * **Sensors:** 3x DFRobot DHT22 (SEN0137) Temperature & Humidity Sensors
