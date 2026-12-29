@@ -7,10 +7,10 @@ This project is a Hardware Proof of Concept (PoC) for a "Smart Wand" designed to
 
 ![Dashboard with simulated data](docs/dashboard.png)
 
-The [`server/`](server/) folder contains a web app that stores readings, charts them and warns when a zone is too humid, too dry or silent. The screenshot shows simulated data. **The firmware does not send data to the server yet**; until then, the simulator stands in for the wand.
+The [`server/`](server/) folder contains a web app that stores readings, charts them and warns when a zone is too humid, too dry or silent. **It runs on simulated data only.** The firmware was written for real sensors, but it does not send data to the server, and the hardware is no longer available to connect the two.
 
 ```
-simulator (later: Smart Wand) -> POST /api/readings -> checks -> PostgreSQL -> dashboard
+simulator -> POST /api/readings -> checks -> PostgreSQL -> dashboard
 ```
 
 **Run it with Docker**
