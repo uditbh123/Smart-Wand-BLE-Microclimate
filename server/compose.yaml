@@ -1,0 +1,24 @@
+services:
+  web:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?copy .env.example to .env and fill it in}
+      DEVICE_TOKEN: ${DEVICE_TOKEN:?copy .env.example to .env and fill it in}
+      DATABASE_URL: postgres://greenhouse:greenhouse@db:5432/greenhouse
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: greenhouse
+      POSTGRES_PASSWORD: greenhouse
+      POSTGRES_DB: greenhouse
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U greenhouse"]
+      interval: 3s
+      retries: 20
+volumes:
+  db:
